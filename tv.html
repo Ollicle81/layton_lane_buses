@@ -51,7 +51,7 @@ h1 span{color:#c98aa8;font-weight:700}
 .bmin{font:600 23px Inter,Arial,sans-serif;text-anchor:middle;fill:#2a0618}
 .cnum{font:900 120px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#ffe9f3}
 .clab{font:600 22px Inter,Arial,sans-serif;text-anchor:middle;fill:#c98aa8}
-.due .ring{animation:pulse 1.2s ease-in-out infinite}
+.ring.due{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 </style>
 <main>
@@ -236,19 +236,19 @@ el('feMergeNode', {'in': 'b'}, fm);
 el('feMergeNode', {'in': 'SourceGraphic'}, fm);
 var GM = [5, 10, 20, 30, 60], gi;
 for (gi = 0; gi < GM.length; gi++) { el('circle', {cx: C, cy: C, r: rad(GM[gi]), 'class': 'guide'}); }
+var ringLayer = el('g', {}), badgeLayer = el('g', {});
 var G = {};
 function place(o, r, route) {
   var a = ANG[route] * Math.PI / 180;
   o.b.setAttribute('transform', 'translate(' + (C + r * Math.cos(a)).toFixed(1) + ',' + (C + r * Math.sin(a)).toFixed(1) + ')');
 }
 ROUTES.forEach(function (r) {
-  var g = el('g', {});
-  var ring = el('circle', {cx: C, cy: C, r: RMAX, 'class': 'ring', stroke: '#ffe4f0', 'stroke-width': 4, opacity: 0}, g);
-  var b = el('g', {'class': 'badge'}, g);
+  var ring = el('circle', {cx: C, cy: C, r: RMAX, 'class': 'ring', stroke: '#ffe4f0', 'stroke-width': 4, opacity: 0}, ringLayer);
+  var b = el('g', {'class': 'badge'}, badgeLayer);
   var bc = el('circle', {cx: 0, cy: 0, r: 72, fill: '#ffe4f0'}, b);
   var bn = el('text', {x: 0, y: 16, 'class': 'bnum'}, b); bn.textContent = r;
   var bm = el('text', {x: 0, y: 48, 'class': 'bmin'}, b);
-  G[r] = {g: g, ring: ring, b: b, bc: bc, bm: bm};
+  G[r] = {ring: ring, b: b, bc: bc, bm: bm};
   place(G[r], RMAX + 10, r);
 });
 GM.forEach(function (m) {
@@ -292,7 +292,7 @@ function tick() {
     o.ring.setAttribute('opacity', (0.45 + 0.55 * t).toFixed(2));
     if (t > 0.7) { o.ring.setAttribute('filter', 'url(#glow)'); } else { o.ring.removeAttribute('filter'); }
     o.bc.setAttribute('fill', col); o.bm.textContent = m > CAP ? Math.round(m) + ' min' : minsTxt(m);
-    o.g.setAttribute('class', m < 1 ? 'due' : '');
+    o.ring.setAttribute('class', m < 1 ? 'ring due' : 'ring');
     place(o, rr, r);
     if (!best || m < best.m) { best = {m: m, r: r}; }
     var where = d.dist != null ? (d.dist < 0.15 ? ' · at the stop' : ' · ' + d.dist.toFixed(1) + ' km away') : '';
