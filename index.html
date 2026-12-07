@@ -51,6 +51,7 @@ h1 span{color:var(--mute);font-weight:700}
 .cnum{font:900 120px 'Big Shoulders Display',sans-serif;text-anchor:middle;fill:var(--ink)}
 .clab{font:600 22px Inter,sans-serif;text-anchor:middle;fill:var(--mute)}
 .ring.due{animation:pulse 1.2s ease-in-out infinite}
+.cnum.due,.clab.due{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 </style>
 <main class="stage">
@@ -198,13 +199,13 @@ function tick(){
   for(const r of ROUTES){
     const list=deps.filter(d=>d.route===r&&d.when-now>-60e3).sort((a,b)=>a.when-b.when);
     const d=list[0], nx=list[1], o=G[r];
-    if(!d){o.ring.setAttribute('opacity',0);o.bc.setAttribute('fill','#4a1d33');o.bm.textContent='none';
+    if(!d){o.b.setAttribute('opacity',1);o.ring.setAttribute('opacity',0);o.bc.setAttribute('fill','#4a1d33');o.bm.textContent='none';
       place(o,RMAX+10,r); cards.push(`<div class="card"><div class="r">${r}</div><div class="m">No bus soon</div><div class="s">Nothing in the next listings</div><div class="n"></div></div>`); continue}
     const m=Math.max(0,(d.when-now)/60e3), t=1-Math.sqrt(Math.min(m,CAP)/CAP), col=pink(t), rr=rad(m);
     o.ring.setAttribute('r',rr); o.ring.setAttribute('stroke',col); o.ring.setAttribute('stroke-width',(4+24*t).toFixed(1));
     o.ring.setAttribute('opacity',(.45+.55*t).toFixed(2)); o.ring.setAttribute('filter',t>.7?'url(#glow)':'');
     o.bc.setAttribute('fill',col); o.bm.textContent=m>CAP?Math.round(m)+' min':minsTxt(m);
-    o.ring.classList.toggle('due',m<1); place(o,rr,r);
+    o.ring.classList.toggle('due',m<1); o.b.setAttribute('opacity',m<1?0:1); place(o,rr,r);
     if(!best||m<best.m) best={m,r};
     const where=d.dist!=null?(d.dist<0.15?' · at the stop':` · ${d.dist.toFixed(1)} km away`):'';
     cards.push(`<div class="card" style="border-color:${t>.6?col:''}"><div class="r" style="color:${col}">${r}</div>
@@ -213,8 +214,9 @@ function tick(){
       <div class="n">${nx?'Then '+hm(nx.when):''}</div></div>`);
   }
   $('cards').innerHTML=cards.join('');
-  if(best){cn.textContent=best.m<1?best.r:Math.floor(best.m); cl.textContent=best.m<1?'due now':'min · '+best.r; cn.style.fill=pink(1-Math.sqrt(Math.min(best.m,CAP)/CAP))}
-  else{cn.textContent='–';cl.textContent='';}
+  if(best){cn.textContent=best.m<1?best.r:Math.floor(best.m); cl.textContent=best.m<1?'due now':'min · '+best.r; cn.style.fill=pink(1-Math.sqrt(Math.min(best.m,CAP)/CAP));
+    cn.classList.toggle('due',best.m<1); cl.classList.toggle('due',best.m<1)}
+  else{cn.textContent='–';cl.textContent='';cn.classList.remove('due');cl.classList.remove('due')}
   const st=$('stTxt');
   if(mode==='live') st.textContent=`Live · updated ${updated.toLocaleTimeString('en-GB')}`;
   else if(mode==='stale') st.textContent=`Couldn't refresh — showing times from ${updated.toLocaleTimeString('en-GB')}`;
