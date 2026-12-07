@@ -52,6 +52,7 @@ h1 span{color:#c98aa8;font-weight:700}
 .cnum{font:900 120px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#ffe9f3}
 .clab{font:600 22px Inter,Arial,sans-serif;text-anchor:middle;fill:#c98aa8}
 .ring.due{animation:pulse 1.2s ease-in-out infinite}
+.cnum.due,.clab.due{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 </style>
 <main>
@@ -282,7 +283,7 @@ function tick() {
                    .sort(function (a, b) { return a.when - b.when; });
     var d = list[0], nx = list[1], o = G[r];
     if (!d) {
-      o.ring.setAttribute('opacity', 0); o.bc.setAttribute('fill', '#4a1d33'); o.bm.textContent = 'none';
+      o.b.setAttribute('opacity', 1); o.ring.setAttribute('opacity', 0); o.bc.setAttribute('fill', '#4a1d33'); o.bm.textContent = 'none';
       place(o, RMAX + 10, r);
       cards.push('<div class="card"><div class="r" style="color:#c98aa8">' + r + '</div><div><div class="m">No bus soon</div><div class="s">Nothing in the next listings</div></div></div>');
       return;
@@ -293,6 +294,7 @@ function tick() {
     if (t > 0.7) { o.ring.setAttribute('filter', 'url(#glow)'); } else { o.ring.removeAttribute('filter'); }
     o.bc.setAttribute('fill', col); o.bm.textContent = m > CAP ? Math.round(m) + ' min' : minsTxt(m);
     o.ring.setAttribute('class', m < 1 ? 'ring due' : 'ring');
+    o.b.setAttribute('opacity', m < 1 ? 0 : 1);
     place(o, rr, r);
     if (!best || m < best.m) { best = {m: m, r: r}; }
     var where = d.dist != null ? (d.dist < 0.15 ? ' · at the stop' : ' · ' + d.dist.toFixed(1) + ' km away') : '';
@@ -306,7 +308,9 @@ function tick() {
     cn.textContent = best.m < 1 ? best.r : Math.floor(best.m);
     cl.textContent = best.m < 1 ? 'due now' : 'min · ' + best.r;
     cn.style.fill = pink(1 - Math.sqrt(Math.min(best.m, CAP) / CAP));
-  } else { cn.textContent = '–'; cl.textContent = ''; }
+    cn.setAttribute('class', best.m < 1 ? 'cnum due' : 'cnum');
+    cl.setAttribute('class', best.m < 1 ? 'clab due' : 'clab');
+  } else { cn.textContent = '–'; cl.textContent = ''; cn.setAttribute('class', 'cnum'); cl.setAttribute('class', 'clab'); }
   var st = $('stTxt');
   if (mode === 'live') { st.textContent = 'Live · updated ' + hm(updated) + ':' + pad(updated.getSeconds()); }
   else if (mode === 'stale') { st.textContent = "Couldn't refresh — showing times from " + hm(updated); }
