@@ -50,7 +50,7 @@ h1 span{color:var(--mute);font-weight:700}
 .bmin{font:600 23px Inter,sans-serif;text-anchor:middle;fill:#2a0618}
 .cnum{font:900 120px 'Big Shoulders Display',sans-serif;text-anchor:middle;fill:var(--ink)}
 .clab{font:600 22px Inter,sans-serif;text-anchor:middle;fill:var(--mute)}
-.due .ring{animation:pulse 1.2s ease-in-out infinite}
+.ring.due{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 </style>
 <main class="stage">
@@ -175,13 +175,14 @@ const rad=m=>RMIN+(RMAX-RMIN)*Math.sqrt(Math.max(0,Math.min(m,CAP))/CAP);
 const defs=el('defs',{}); const f=el('filter',{id:'glow',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);
 el('feGaussianBlur',{stdDeviation:'10',result:'b'},f); const fm=el('feMerge',{},f); el('feMergeNode',{in:'b'},fm); el('feMergeNode',{in:'SourceGraphic'},fm);
 const GM=[5,10,20,30,60]; for(const m of GM) el('circle',{cx:C,cy:C,r:rad(m),class:'guide'});
+const ringLayer=el('g',{}), badgeLayer=el('g',{});
 const G={};
 for(const r of ROUTES){
-  const g=el('g',{}); const ring=el('circle',{cx:C,cy:C,r:RMAX,class:'ring',stroke:'#ffe4f0','stroke-width':4},g);
-  const b=el('g',{class:'badge'},g); const bc=el('circle',{cx:0,cy:0,r:72,fill:'#ffe4f0'},b);
+  const ring=el('circle',{cx:C,cy:C,r:RMAX,class:'ring',stroke:'#ffe4f0','stroke-width':4},ringLayer);
+  const b=el('g',{class:'badge'},badgeLayer); const bc=el('circle',{cx:0,cy:0,r:72,fill:'#ffe4f0'},b);
   const bn=el('text',{x:0,y:16,class:'bnum'},b); bn.textContent=r;
   const bm=el('text',{x:0,y:48,class:'bmin'},b);
-  G[r]={g,ring,b,bc,bm};
+  G[r]={ring,b,bc,bm};
 }
 for(const m of GM){const t=el('text',{x:C,y:C-rad(m)+8,class:'glab'}); t.textContent=m+(m===60?'+ min':' min')}
 el('circle',{cx:C,cy:C,r:RMIN-22,fill:'#2a0f1e',stroke:'#4a1d33','stroke-width':2});
@@ -203,7 +204,7 @@ function tick(){
     o.ring.setAttribute('r',rr); o.ring.setAttribute('stroke',col); o.ring.setAttribute('stroke-width',(4+24*t).toFixed(1));
     o.ring.setAttribute('opacity',(.45+.55*t).toFixed(2)); o.ring.setAttribute('filter',t>.7?'url(#glow)':'');
     o.bc.setAttribute('fill',col); o.bm.textContent=m>CAP?Math.round(m)+' min':minsTxt(m);
-    o.g.classList.toggle('due',m<1); place(o,rr,r);
+    o.ring.classList.toggle('due',m<1); place(o,rr,r);
     if(!best||m<best.m) best={m,r};
     const where=d.dist!=null?(d.dist<0.15?' · at the stop':` · ${d.dist.toFixed(1)} km away`):'';
     cards.push(`<div class="card" style="border-color:${t>.6?col:''}"><div class="r" style="color:${col}">${r}</div>
