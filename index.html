@@ -11,24 +11,26 @@
    IDEA: a radar / target — your stop is the bullseye, buses close in
    PICTURE: three pink rings shrinking to the centre, route numbers riding on them
    COLOUR: deep plum night ground, pinks from blush (far) to hot magenta (here)
-   TYPE: Big Shoulders Display (bus-blind numerals) + Inter */
-:root{--bg:#1a0912;--bg2:#2a0f1e;--ink:#ffe9f3;--mute:#c98aa8;--hot:#ff0a78;--line:#4a1d33}
+   TYPE: Big Shoulders Display + Inter. Written to also run on old TV browsers:
+   plain colours (no CSS variables), flexbox only, ES5 script, XHR. */
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 38%,#3a1028 0,var(--bg) 60%);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+html{background:#1a0912}
+body{margin:0;min-height:100vh;background:#1a0912;background:radial-gradient(circle at 50% 38%,#3a1028 0,#1a0912 60%);color:#ffe9f3;font:16px/1.5 Inter,Arial,sans-serif;overflow-x:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button:focus,input:focus,summary:focus{outline:3px solid #ff0a78;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px max(4vw,16px) 0;max-width:1100px;margin:auto}
-h1{font:900 clamp(28px,5vw,44px)/1 'Big Shoulders Display',sans-serif;margin:0;letter-spacing:.01em}
-h1 span{color:var(--mute);font-weight:700}
-.dir{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:4px}
-.dir button{border:0;background:none;border-radius:999px;padding:10px 18px;min-height:44px;color:var(--mute);font-weight:600}
-.dir button[aria-pressed=true]{background:var(--hot);color:#fff}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:16px 16px 0;padding:16px max(4vw,16px) 0;max-width:1100px;margin:0 auto}
+header>*{margin-bottom:8px}
+h1{font:900 40px/1 'Big Shoulders Display',Arial,sans-serif;font-size:clamp(28px,5vw,44px);margin:0 0 8px;letter-spacing:.01em;color:#ffe9f3}
+h1 span{color:#c98aa8;font-weight:700}
+.dir{display:flex;background:#2a0f1e;border:1px solid #4a1d33;border-radius:999px;padding:4px}
+.dir button{border:0;background:none;border-radius:999px;padding:10px 18px;min-height:44px;color:#c98aa8;font-weight:600}
+.dir button[aria-pressed=true]{background:#ff0a78;color:#fff}
 </style>
 <header>
   <h1>Layton Lane <span>· Rawdon</span></h1>
@@ -39,45 +41,44 @@ h1 span{color:var(--mute);font-weight:700}
 </header>
 
 <style>
-.stage{display:grid;place-items:center;padding:8px 0}
-#rings{width:min(94vw,74vh,820px);aspect-ratio:1;display:block;overflow:visible}
-.guide{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:3 9}
-.glab{fill:var(--mute);font:600 22px Inter,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#1f0b16;stroke-width:8px}
+.wrap{position:relative;width:74vh;max-width:94vw;width:min(94vw,74vh,820px);margin:0 auto}
+.wrap:before{content:'';display:block;padding-top:100%}
+#rings{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
+.guide{fill:none;stroke:#4a1d33;stroke-width:2;stroke-dasharray:3 9}
+.glab{fill:#c98aa8;font:600 22px Inter,Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#1f0b16;stroke-width:8px}
 .ring{fill:none;transition:r 1s linear,stroke 1s,stroke-width 1s,opacity 1s}
-.badge{transition:transform 1s linear;}
-.badge circle{transition:fill 1s}
-.bnum{font:900 80px 'Big Shoulders Display',sans-serif;text-anchor:middle;fill:#2a0618}
-.bmin{font:600 23px Inter,sans-serif;text-anchor:middle;fill:#2a0618}
-.cnum{font:900 120px 'Big Shoulders Display',sans-serif;text-anchor:middle;fill:var(--ink)}
-.clab{font:600 22px Inter,sans-serif;text-anchor:middle;fill:var(--mute)}
+.bnum{font:900 76px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#2a0618}
+.bmin{font:700 36px Inter,Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#1a0912;stroke-width:10px;stroke-linejoin:round}
+.cnum{font:900 96px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#ffe9f3}
+.clab{font:700 26px Inter,Arial,sans-serif;text-anchor:middle;fill:#c98aa8}
+.cpt{font:900 42px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#2a0618}
 .ring.due{animation:pulse 1.2s ease-in-out infinite}
-.cnum.due,.clab.due{animation:pulse 1.2s ease-in-out infinite}
+.cnum.due,.clab.due,.cp.due{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 </style>
-<main class="stage">
-  <svg id="rings" viewBox="0 0 1000 1000" role="img" aria-label="Bus arrival rings"></svg>
+<main>
+  <div class="wrap"><svg id="rings" viewBox="0 0 1000 1000" role="img" aria-label="Bus arrival rings"></svg></div>
 </main>
 
 <style>
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:baseline}
-.card .r{grid-row:span 3;font:900 56px/0.9 'Big Shoulders Display',sans-serif}
-.card .m{font:700 26px/1.1 'Big Shoulders Display',sans-serif;white-space:nowrap}
-.card .s,.card .n{color:var(--mute);font-size:14px}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:#3b1428;color:var(--mute);margin-left:6px;vertical-align:2px}
-.tag.live{background:var(--hot);color:#fff}
-@media(max-width:640px){.cards{grid-template-columns:1fr}}
+.cards{display:flex;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:0 10px}
+.card{display:flex;align-items:center;flex:1 1 280px;margin:6px;background:#2a0f1e;border:1px solid #4a1d33;border-radius:18px;padding:14px 16px}
+.card .r{flex:none;display:flex;align-items:center;justify-content:center;width:84px;height:66px;border-radius:16px;background:#ffe4f0;color:#2a0618;font:900 50px/1 'Big Shoulders Display',Arial,sans-serif;margin-right:16px}
+.card .m{font:700 32px/1.1 'Big Shoulders Display',Arial,sans-serif;white-space:nowrap;color:#ffe9f3}
+.card .s,.card .n{color:#c98aa8;font-size:14px}
+.tag{display:inline-block;font:600 12px Inter,Arial,sans-serif;padding:1px 8px;border-radius:999px;background:#3b1428;color:#c98aa8;margin-left:6px;vertical-align:2px}
+.tag.live{background:#ff0a78;color:#fff}
 </style>
 <section class="cards" id="cards" aria-live="polite"></section>
 
 <style>
-footer{max-width:1100px;margin:0 auto;padding:18px max(4vw,16px) 28px;color:var(--mute);font-size:14px}
-#status{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#status button{border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:8px 16px;min-height:44px}
-footer a{color:var(--ink)}
+footer{max-width:1100px;margin:0 auto;padding:18px 16px 28px;padding:18px max(4vw,16px) 28px;color:#c98aa8;font-size:14px}
+#status span{margin-right:10px}
+#status button{border:1px solid #4a1d33;background:#2a0f1e;border-radius:999px;padding:8px 16px;min-height:44px}
+footer a{color:#ffe9f3}
 details{margin-top:12px}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
-details input{width:100%;max-width:520px;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
+summary{cursor:pointer;min-height:44px;padding:10px 0}
+details input{width:100%;max-width:520px;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #4a1d33;background:#2a0f1e;color:#ffe9f3}
 </style>
 <footer>
   <div id="status"><span id="stTxt">Loading live times…</span><button id="retry">Refresh now</button></div>
@@ -89,153 +90,257 @@ details input{width:100%;max-width:520px;font-size:16px;padding:10px 12px;border
 </footer>
 
 <script>
-{
-const BASE='https://bustimes.org/stops/';
-const STOPS={
-  in:[{id:'450018806',routes:['33','34'],lat:53.843403,lon:-1.665161},
-      {id:'450013508',routes:['27'],lat:53.848081,lon:-1.663665}],
-  out:[{id:'450018805',routes:['33','34'],lat:53.843772,lon:-1.665599},
-       {id:'450013507',routes:['27'],lat:53.847956,lon:-1.663924}]};
-const WORKER='https://layton-buses.messageollie.workers.dev/?url='; // built-in relay (Cloudflare Worker)
-const VEH='https://bustimes.org/vehicles.json?ymin=53.79&xmin=-1.76&ymax=53.92&xmax=-1.52';
-const ROUTES=['27','33','34'], ANG={'27':-150,'33':-30,'34':90};
-const C=500, RMIN=100, RMAX=418, CAP=60; // minutes at outer edge
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let dir=store.get('ll-dir')||'in', deps=[], mode='loading', updated=null, good=0;
-const $=id=>document.getElementById(id);
-const proxyIn=$('proxy'); proxyIn.value=store.get('ll-proxy')||'';
-proxyIn.addEventListener('change',()=>{store.set('ll-proxy',proxyIn.value.trim());good=0;refresh()});
+(function () {
+'use strict';
+var BASE = 'https://bustimes.org/stops/';
+var STOPS = {
+  'in':  [{id:'450018806', routes:['33','34'], lat:53.843403, lon:-1.665161},
+          {id:'450013508', routes:['27'],       lat:53.848081, lon:-1.663665}],
+  'out': [{id:'450018805', routes:['33','34'], lat:53.843772, lon:-1.665599},
+          {id:'450013507', routes:['27'],       lat:53.847956, lon:-1.663924}]
+};
+var WORKER = 'https://layton-buses.messageollie.workers.dev/?url='; // built-in relay (Cloudflare Worker)
+var VEH = 'https://bustimes.org/vehicles.json?ymin=53.79&xmin=-1.76&ymax=53.92&xmax=-1.52';
+var ROUTES = ['27','33','34'], ANG = {'27':-150,'33':-30,'34':90};
+var C = 500, RMIN = 120, RMAX = 418, CAP = 60; // CAP = minutes at the outer edge
+var store = {
+  get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+var dir = store.get('ll-dir') === 'out' ? 'out' : 'in', deps = [], mode = 'loading', updated = null, good = 0;
+function $(id) { return document.getElementById(id); }
+var proxyIn = $('proxy');
+proxyIn.value = store.get('ll-proxy') || '';
+proxyIn.addEventListener('change', function () { store.set('ll-proxy', proxyIn.value.replace(/^\s+|\s+$/g, '')); good = 0; refresh(); });
 
-/* ---------- fetching ---------- */
-function relays(){
-  const list=[u=>u,
-    u=>'https://corsproxy.io/?url='+encodeURIComponent(u),
-    u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
-    u=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u)];
-  const own=proxyIn.value.trim()||WORKER; list.unshift(u=>own+encodeURIComponent(u));
-  return list;
+/* ---------- fetching (XHR + Promises, works on old browsers) ---------- */
+function relays() {
+  var own = (proxyIn.value || '').replace(/^\s+|\s+$/g, '') || WORKER;
+  return [
+    function (u) { return own + encodeURIComponent(u); },
+    function (u) { return u; },
+    function (u) { return 'https://corsproxy.io/?url=' + encodeURIComponent(u); },
+    function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
+    function (u) { return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); }
+  ];
 }
-async function tryFetch(url,ms=9000){
-  const ac=new AbortController(), t=setTimeout(()=>ac.abort(),ms);
-  try{const r=await fetch(url,{signal:ac.signal,cache:'no-store'}); if(!r.ok) throw new Error(r.status); return await r.text()}
-  finally{clearTimeout(t)}
+function tryFetch(url, ms) {
+  return new Promise(function (resolve, reject) {
+    var x = new XMLHttpRequest();
+    x.open('GET', url, true);
+    x.timeout = ms;
+    x.onload = function () { (x.status >= 200 && x.status < 300) ? resolve(x.responseText) : reject(new Error('HTTP ' + x.status)); };
+    x.onerror = function () { reject(new Error('network')); };
+    x.ontimeout = function () { reject(new Error('timeout')); };
+    x.send();
+  });
 }
-async function get(u){
-  const list=relays(); const order=[good,...list.keys()].filter((v,i,a)=>v<list.length&&a.indexOf(v)===i);
-  let err; for(const i of order){try{const txt=await tryFetch(list[i](u)); good=i; return txt}catch(e){err=e}}
-  throw err;
+function get(u) {
+  var list = relays(), order = [good], i, err;
+  for (i = 0; i < list.length; i++) { if (i !== good) { order.push(i); } }
+  order = order.filter(function (v) { return v < list.length; });
+  function step(k) {
+    if (k >= order.length) { return Promise.reject(err); }
+    var idx = order[k];
+    return tryFetch(list[idx](u), 9000).then(
+      function (t) { good = idx; return t; },
+      function (e) { err = e; return step(k + 1); }
+    );
+  }
+  return step(0);
 }
-function toDate(m){
-  const d=new Date(), now=Date.now(); d.setHours(+m[1],+m[2],0,0);
-  if(d-now<-3*3600e3) d.setDate(d.getDate()+1);
+function toDate(m) {
+  var d = new Date(), now = Date.now();
+  d.setHours(+m[1], +m[2], 0, 0);
+  if (d.getTime() - now < -3 * 3600e3) { d.setDate(d.getDate() + 1); }
   return d;
 }
-function parse(html,stop){
-  const doc=new DOMParser().parseFromString(html,'text/html'), out=[];
-  for(const tr of doc.querySelectorAll('tr')){
-    const td=tr.querySelectorAll('td'); if(td.length<3) continue;
-    const route=td[0].textContent.trim(); if(!stop.routes.includes(route)) continue;
-    const va=td[1].querySelector('a[href*="/vehicles/"]');
-    const veh=va?va.getAttribute('href').split('/').filter(Boolean).pop():null;
-    const dest=td[1].textContent.replace(va?va.textContent:'','').trim();
-    const tm=[...td].slice(2).map(c=>c.textContent.match(/(\d{1,2}):(\d{2})/)).filter(Boolean);
-    if(!tm.length) continue;
-    const sch=toDate(tm[0]), exp=tm[1]?toDate(tm[1]):null;
-    out.push({route,dest,veh,sch,exp,when:exp||sch,live:!!exp,stop});
+function parse(html, stop) {
+  var doc = new DOMParser().parseFromString(html, 'text/html'), out = [];
+  var rows = doc.querySelectorAll('tr'), i;
+  for (i = 0; i < rows.length; i++) {
+    var td = rows[i].querySelectorAll('td');
+    if (td.length < 3) { continue; }
+    var route = td[0].textContent.replace(/^\s+|\s+$/g, '');
+    if (stop.routes.indexOf(route) < 0) { continue; }
+    var va = td[1].querySelector('a[href*="/vehicles/"]');
+    var veh = va ? va.getAttribute('href').split('/').filter(Boolean).pop() : null;
+    var dest = td[1].textContent.replace(va ? va.textContent : '', '').replace(/^\s+|\s+$/g, '');
+    var tm = Array.prototype.slice.call(td, 2).map(function (c) { return c.textContent.match(/(\d{1,2}):(\d{2})/); }).filter(Boolean);
+    if (!tm.length) { continue; }
+    var sch = toDate(tm[0]), exp = tm[1] ? toDate(tm[1]) : null;
+    out.push({route: route, dest: dest, veh: veh, sch: sch, exp: exp, when: exp || sch, live: !!exp, stop: stop});
   }
   return out;
 }
-function km(a,b,c,d){const R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r;
-  const h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2; return 2*R*Math.asin(Math.sqrt(h))}
-async function vehicles(){
-  try{const j=JSON.parse(await get(VEH)), m={};
-    for(const v of j){const k=v.vehicle&&v.vehicle.url?String(v.vehicle.url).split('/').filter(Boolean).pop():null;
-      if(k&&v.coordinates) m[k]={lon:+v.coordinates[0],lat:+v.coordinates[1]}}
-    return m}catch(e){return {}}
+function km(a, b, c, d) {
+  var R = 6371, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r;
+  var h = Math.pow(Math.sin(x / 2), 2) + Math.cos(a * r) * Math.cos(c * r) * Math.pow(Math.sin(y / 2), 2);
+  return 2 * R * Math.asin(Math.sqrt(h));
 }
-async function refresh(){
-  $('stTxt').textContent='Updating…';
-  const res=await Promise.allSettled(STOPS[dir].map(s=>get(BASE+s.id).then(h=>parse(h,s))));
-  const ok=res.filter(r=>r.status==='fulfilled');
-  if(!ok.length){ if(mode!=='live') demo(); else mode='stale'; tick(); return }
-  deps=ok.flatMap(r=>r.value); mode='live'; updated=new Date();
-  const vm=await vehicles();
-  for(const d of deps){const v=d.veh&&vm[d.veh]; d.dist=v?km(v.lat,v.lon,d.stop.lat,d.stop.lon):null}
-  tick();
+function vehicles() {
+  return get(VEH).then(function (t) {
+    var j = JSON.parse(t), m = {}, i;
+    for (i = 0; i < j.length; i++) {
+      var v = j[i], k = v.vehicle && v.vehicle.url ? String(v.vehicle.url).split('/').filter(Boolean).pop() : null;
+      if (k && v.coordinates) { m[k] = {lon: +v.coordinates[0], lat: +v.coordinates[1]}; }
+    }
+    return m;
+  }, function () { return {}; });
 }
-function demo(){
-  mode='demo'; const n=Date.now();
-  deps=[['27',3.2,41],['33',11.5,58],['34',23,72]].flatMap(([r,a,b])=>[a,b].map((m,i)=>({route:r,dest:dir==='in'?'Leeds City Centre':(r==='27'?'Guiseley':r==='33'?'Guiseley':'Otley'),
-    when:new Date(n+m*60e3),sch:new Date(n+m*60e3),live:i===0,dist:i===0?m*0.35:null})));
+function settle(p) { return p.then(function (v) { return {ok: true, v: v}; }, function () { return {ok: false}; }); }
+function refresh() {
+  var myDir = dir;
+  $('stTxt').textContent = 'Updating…';
+  return Promise.all(STOPS[dir].map(function (s) {
+    return settle(get(BASE + s.id).then(function (h) { return parse(h, s); }));
+  })).then(function (res) {
+    if (myDir !== dir) { return; }
+    var ok = res.filter(function (r) { return r.ok; });
+    if (!ok.length) { if (mode !== 'live') { demo(); } else { mode = 'stale'; } tick(); return; }
+    deps = [];
+    ok.forEach(function (r) { deps = deps.concat(r.v); });
+    mode = 'live'; updated = new Date();
+    tick();
+    return vehicles().then(function (vm) {
+      if (myDir !== dir) { return; }
+      deps.forEach(function (d) { var v = d.veh && vm[d.veh]; d.dist = v ? km(v.lat, v.lon, d.stop.lat, d.stop.lon) : null; });
+      tick();
+    });
+  });
+}
+function demo() {
+  mode = 'demo';
+  var n = Date.now();
+  deps = [];
+  [['27', 3.2, 41], ['33', 11.5, 58], ['34', 23, 72]].forEach(function (a) {
+    [a[1], a[2]].forEach(function (m, i) {
+      deps.push({route: a[0], dest: dir === 'in' ? 'Leeds City Centre' : (a[0] === '34' ? 'Otley' : 'Guiseley'),
+        when: new Date(n + m * 60e3), sch: new Date(n + m * 60e3), live: i === 0, dist: i === 0 ? m * 0.35 : null});
+    });
+  });
 }
 
 /* ---------- drawing ---------- */
-const svg=$('rings'), NS='http://www.w3.org/2000/svg';
-const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
-const rad=m=>RMIN+(RMAX-RMIN)*Math.sqrt(Math.max(0,Math.min(m,CAP))/CAP);
-const defs=el('defs',{}); const f=el('filter',{id:'glow',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);
-el('feGaussianBlur',{stdDeviation:'10',result:'b'},f); const fm=el('feMerge',{},f); el('feMergeNode',{in:'b'},fm); el('feMergeNode',{in:'SourceGraphic'},fm);
-const GM=[5,10,20,30,60]; for(const m of GM) el('circle',{cx:C,cy:C,r:rad(m),class:'guide'});
-const ringLayer=el('g',{}), badgeLayer=el('g',{});
-const G={};
-for(const r of ROUTES){
-  const ring=el('circle',{cx:C,cy:C,r:RMAX,class:'ring',stroke:'#ffe4f0','stroke-width':4},ringLayer);
-  const b=el('g',{class:'badge'},badgeLayer); const bc=el('circle',{cx:0,cy:0,r:72,fill:'#ffe4f0'},b);
-  const bn=el('text',{x:0,y:16,class:'bnum'},b); bn.textContent=r;
-  const bm=el('text',{x:0,y:48,class:'bmin'},b);
-  G[r]={ring,b,bc,bm};
+var svg = $('rings'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p) {
+  var e = document.createElementNS(NS, t), k;
+  for (k in a) { if (a.hasOwnProperty(k)) { e.setAttribute(k, a[k]); } }
+  (p || svg).appendChild(e);
+  return e;
 }
-for(const m of GM){const t=el('text',{x:C,y:C-rad(m)+8,class:'glab'}); t.textContent=m+(m===60?'+ min':' min')}
-el('circle',{cx:C,cy:C,r:RMIN-22,fill:'#2a0f1e',stroke:'#4a1d33','stroke-width':2});
-const cn=el('text',{x:C,y:C+30,class:'cnum'}); const cl=el('text',{x:C,y:C+62,class:'clab'});
-const PAL=[[0,[255,228,240]],[.45,[255,156,203]],[.75,[255,79,160]],[1,[255,10,120]]];
-function pink(t){for(let i=1;i<PAL.length;i++){if(t<=PAL[i][0]){const[a,ca]=PAL[i-1],[b,cb]=PAL[i],k=(t-a)/(b-a);
-  return 'rgb('+ca.map((v,j)=>Math.round(v+(cb[j]-v)*k)).join(',')+')'}}return 'rgb(255,10,120)'}
-const hm=d=>d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-const minsTxt=m=>m<1?'Due':Math.floor(m)+' min';
-
-function tick(){
-  const now=Date.now(); let best=null; const cards=[];
-  for(const r of ROUTES){
-    const list=deps.filter(d=>d.route===r&&d.when-now>-60e3).sort((a,b)=>a.when-b.when);
-    const d=list[0], nx=list[1], o=G[r];
-    if(!d){o.b.setAttribute('opacity',1);o.ring.setAttribute('opacity',0);o.bc.setAttribute('fill','#4a1d33');o.bm.textContent='none';
-      place(o,RMAX+10,r); cards.push(`<div class="card"><div class="r">${r}</div><div class="m">No bus soon</div><div class="s">Nothing in the next listings</div><div class="n"></div></div>`); continue}
-    const m=Math.max(0,(d.when-now)/60e3), t=1-Math.sqrt(Math.min(m,CAP)/CAP), col=pink(t), rr=rad(m);
-    o.ring.setAttribute('r',rr); o.ring.setAttribute('stroke',col); o.ring.setAttribute('stroke-width',(4+24*t).toFixed(1));
-    o.ring.setAttribute('opacity',(.45+.55*t).toFixed(2)); o.ring.setAttribute('filter',t>.7?'url(#glow)':'');
-    o.bc.setAttribute('fill',col); o.bm.textContent=m>CAP?Math.round(m)+' min':minsTxt(m);
-    o.ring.classList.toggle('due',m<1); o.b.setAttribute('opacity',m<1?0:1); place(o,rr,r);
-    if(!best||m<best.m) best={m,r};
-    const where=d.dist!=null?(d.dist<0.15?' · at the stop':` · ${d.dist.toFixed(1)} km away`):'';
-    cards.push(`<div class="card" style="border-color:${t>.6?col:''}"><div class="r" style="color:${col}">${r}</div>
-      <div class="m">${minsTxt(m)}<span class="tag ${d.live?'live':''}">${d.live?'live':'timetable'}</span></div>
-      <div class="s">${esc(d.dest)} · ${hm(d.when)}${esc(where)}</div>
-      <div class="n">${nx?'Then '+hm(nx.when):''}</div></div>`);
+function rad(m) { return RMIN + (RMAX - RMIN) * Math.sqrt(Math.max(0, Math.min(m, CAP)) / CAP); }
+var defs = el('defs', {});
+var f = el('filter', {id: 'glow', x: '-50%', y: '-50%', width: '200%', height: '200%'}, defs);
+el('feGaussianBlur', {stdDeviation: '10', result: 'b'}, f);
+var fm = el('feMerge', {}, f);
+el('feMergeNode', {'in': 'b'}, fm);
+el('feMergeNode', {'in': 'SourceGraphic'}, fm);
+var GM = [5, 10, 20, 30, 60], gi;
+for (gi = 0; gi < GM.length; gi++) { el('circle', {cx: C, cy: C, r: rad(GM[gi]), 'class': 'guide'}); }
+var ringLayer = el('g', {}), badgeLayer = el('g', {});
+var G = {};
+function place(o, r, route) {
+  var a = ANG[route] * Math.PI / 180;
+  o.b.setAttribute('transform', 'translate(' + (C + r * Math.cos(a)).toFixed(1) + ',' + (C + r * Math.sin(a)).toFixed(1) + ')');
+}
+ROUTES.forEach(function (r) {
+  var ring = el('circle', {cx: C, cy: C, r: RMAX, 'class': 'ring', stroke: '#ffe4f0', 'stroke-width': 4, opacity: 0}, ringLayer);
+  var b = el('g', {'class': 'badge'}, badgeLayer);
+  var bc = el('rect', {x: -70, y: -52, width: 140, height: 104, rx: 26, ry: 26, fill: '#ffe4f0'}, b);
+  var bn = el('text', {x: 0, y: 27, 'class': 'bnum'}, b); bn.textContent = r;
+  var bm = el('text', {x: 0, y: 100, 'class': 'bmin', fill: '#ffe4f0'}, b);
+  G[r] = {ring: ring, b: b, bc: bc, bm: bm};
+  place(G[r], RMAX + 10, r);
+});
+GM.forEach(function (m) {
+  var t = el('text', {x: C, y: C - rad(m) + 8, 'class': 'glab'});
+  t.textContent = m + (m === 60 ? '+ min' : ' min');
+});
+el('circle', {cx: C, cy: C, r: RMIN - 20, fill: '#2a0f1e', stroke: '#4a1d33', 'stroke-width': 2});
+var cp = el('g', {'class': 'cp'});
+var cpr = el('rect', {x: C - 50, y: C - 80, width: 100, height: 52, rx: 15, ry: 15, fill: '#ffe4f0'}, cp);
+var cpt = el('text', {x: C, y: C - 42, 'class': 'cpt'}, cp);
+var cn = el('text', {x: C, y: C + 52, 'class': 'cnum'});
+var cl = el('text', {x: C, y: C + 82, 'class': 'clab'});
+var PAL = [[0, [255, 228, 240]], [0.45, [255, 156, 203]], [0.75, [255, 79, 160]], [1, [255, 10, 120]]];
+function pink(t) {
+  var i;
+  for (i = 1; i < PAL.length; i++) {
+    if (t <= PAL[i][0]) {
+      var a = PAL[i - 1][0], ca = PAL[i - 1][1], b = PAL[i][0], cb = PAL[i][1], k = (t - a) / (b - a);
+      return 'rgb(' + ca.map(function (v, j) { return Math.round(v + (cb[j] - v) * k); }).join(',') + ')';
+    }
   }
-  $('cards').innerHTML=cards.join('');
-  if(best){cn.textContent=best.m<1?best.r:Math.floor(best.m); cl.textContent=best.m<1?'due now':'min · '+best.r; cn.style.fill=pink(1-Math.sqrt(Math.min(best.m,CAP)/CAP));
-    cn.classList.toggle('due',best.m<1); cl.classList.toggle('due',best.m<1)}
-  else{cn.textContent='–';cl.textContent='';cn.classList.remove('due');cl.classList.remove('due')}
-  const st=$('stTxt');
-  if(mode==='live') st.textContent=`Live · updated ${updated.toLocaleTimeString('en-GB')}`;
-  else if(mode==='stale') st.textContent=`Couldn't refresh — showing times from ${updated.toLocaleTimeString('en-GB')}`;
-  else if(mode==='demo') st.textContent="Demo times — couldn't reach bustimes.org from this browser (see Data settings)";
+  return 'rgb(255,10,120)';
 }
-function place(o,r,route){const a=ANG[route]*Math.PI/180; o.b.style.transform=`translate(${(C+r*Math.cos(a)).toFixed(1)}px,${(C+r*Math.sin(a)).toFixed(1)}px)`}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function minsTxt(m) { return m < 1 ? 'Due' : Math.floor(m) + ' min'; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+
+function tick() {
+  if (mode === 'loading') { return; }
+  var now = Date.now(), best = null, cards = [];
+  ROUTES.forEach(function (r) {
+    var list = deps.filter(function (d) { return d.route === r && d.when.getTime() - now > -60e3; })
+                   .sort(function (a, b) { return a.when - b.when; });
+    var d = list[0], nx = list[1], o = G[r];
+    if (!d) {
+      o.b.setAttribute('opacity', 1); o.ring.setAttribute('opacity', 0); o.bc.setAttribute('fill', '#4a1d33'); o.bm.textContent = 'none';
+      place(o, RMAX + 10, r);
+      cards.push('<div class="card"><div class="r" style="background:#4a1d33;color:#c98aa8">' + r + '</div><div><div class="m">No bus soon</div><div class="s">Nothing in the next listings</div></div></div>');
+      return;
+    }
+    var m = Math.max(0, (d.when.getTime() - now) / 60e3), t = 1 - Math.sqrt(Math.min(m, CAP) / CAP), col = pink(t), rr = rad(m);
+    o.ring.setAttribute('r', rr); o.ring.setAttribute('stroke', col); o.ring.setAttribute('stroke-width', (4 + 24 * t).toFixed(1));
+    o.ring.setAttribute('opacity', (0.45 + 0.55 * t).toFixed(2));
+    if (t > 0.7) { o.ring.setAttribute('filter', 'url(#glow)'); } else { o.ring.removeAttribute('filter'); }
+    o.bc.setAttribute('fill', col); o.bm.setAttribute('fill', col); o.bm.textContent = m > CAP ? Math.round(m) + ' min' : minsTxt(m);
+    o.ring.setAttribute('class', m < 1 ? 'ring due' : 'ring');
+    o.b.setAttribute('opacity', m < 1 ? 0 : 1);
+    place(o, rr, r);
+    if (!best || m < best.m) { best = {m: m, r: r}; }
+    var where = d.dist != null ? (d.dist < 0.15 ? ' · at the stop' : ' · ' + d.dist.toFixed(1) + ' km away') : '';
+    cards.push('<div class="card" style="border-color:' + (t > 0.6 ? col : '#4a1d33') + '"><div class="r" style="background:' + col + '">' + r + '</div><div>' +
+      '<div class="m">' + minsTxt(m) + '<span class="tag' + (d.live ? ' live' : '') + '">' + (d.live ? 'live' : 'timetable') + '</span></div>' +
+      '<div class="s">' + esc(d.dest) + ' · ' + hm(d.when) + esc(where) + '</div>' +
+      '<div class="n">' + (nx ? 'Then ' + hm(nx.when) : '') + '</div></div></div>');
+  });
+  $('cards').innerHTML = cards.join('');
+  if (best) {
+    var bd = best.m < 1, bcol = pink(1 - Math.sqrt(Math.min(best.m, CAP) / CAP));
+    cn.textContent = bd ? 'DUE' : Math.floor(best.m);
+    cn.style.fontSize = bd ? '80px' : '';
+    cl.textContent = bd ? 'now' : 'min';
+    cn.style.fill = bcol;
+    cpr.setAttribute('fill', bcol); cpt.textContent = best.r; cp.setAttribute('opacity', 1);
+    cn.setAttribute('class', bd ? 'cnum due' : 'cnum');
+    cl.setAttribute('class', bd ? 'clab due' : 'clab');
+    cp.setAttribute('class', bd ? 'cp due' : 'cp');
+  } else { cn.textContent = '–'; cl.textContent = ''; cp.setAttribute('opacity', 0); cn.setAttribute('class', 'cnum'); cl.setAttribute('class', 'clab'); cp.setAttribute('class', 'cp'); }
+  var st = $('stTxt');
+  if (mode === 'live') { st.textContent = 'Live · updated ' + hm(updated) + ':' + pad(updated.getSeconds()); }
+  else if (mode === 'stale') { st.textContent = "Couldn't refresh — showing times from " + hm(updated); }
+  else if (mode === 'demo') { st.textContent = "Demo times — couldn't reach bustimes.org from this browser (see Data settings)"; }
+}
 
 /* ---------- controls ---------- */
-function setDir(d){dir=d;store.set('ll-dir',d);$('dIn').setAttribute('aria-pressed',d==='in');$('dOut').setAttribute('aria-pressed',d==='out');
-  deps=[];mode='loading';refresh()}
-$('dIn').addEventListener('click',()=>setDir('in'));
-$('dOut').addEventListener('click',()=>setDir('out'));
-$('retry').addEventListener('click',refresh);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
-setDir(dir);
-setInterval(tick,1000);
-setInterval(()=>{if(!document.hidden)refresh()},30000);
+function setDir(d) {
+  dir = d; store.set('ll-dir', d);
+  $('dIn').setAttribute('aria-pressed', d === 'in' ? 'true' : 'false');
+  $('dOut').setAttribute('aria-pressed', d === 'out' ? 'true' : 'false');
+  deps = []; mode = 'loading';
+  refresh();
 }
+$('dIn').addEventListener('click', function () { setDir('in'); });
+$('dOut').addEventListener('click', function () { setDir('out'); });
+$('retry').addEventListener('click', function () { refresh(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { refresh(); } });
+setDir(dir);
+setInterval(tick, 1000);
+setInterval(function () { if (!document.hidden) { refresh(); } }, 30000);
+})();
 </script>
 </body>
 </html>
