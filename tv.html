@@ -47,12 +47,13 @@ h1 span{color:#c98aa8;font-weight:700}
 .guide{fill:none;stroke:#4a1d33;stroke-width:2;stroke-dasharray:3 9}
 .glab{fill:#c98aa8;font:600 22px Inter,Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#1f0b16;stroke-width:8px}
 .ring{fill:none;transition:r 1s linear,stroke 1s,stroke-width 1s,opacity 1s}
-.bnum{font:900 80px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#2a0618}
-.bmin{font:600 23px Inter,Arial,sans-serif;text-anchor:middle;fill:#2a0618}
-.cnum{font:900 120px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#ffe9f3}
-.clab{font:600 22px Inter,Arial,sans-serif;text-anchor:middle;fill:#c98aa8}
+.bnum{font:900 76px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#2a0618}
+.bmin{font:700 36px Inter,Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#1a0912;stroke-width:10px;stroke-linejoin:round}
+.cnum{font:900 96px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#ffe9f3}
+.clab{font:700 26px Inter,Arial,sans-serif;text-anchor:middle;fill:#c98aa8}
+.cpt{font:900 42px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#2a0618}
 .ring.due{animation:pulse 1.2s ease-in-out infinite}
-.cnum.due,.clab.due{animation:pulse 1.2s ease-in-out infinite}
+.cnum.due,.clab.due,.cp.due{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 </style>
 <main>
@@ -62,8 +63,8 @@ h1 span{color:#c98aa8;font-weight:700}
 <style>
 .cards{display:flex;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:0 10px}
 .card{display:flex;align-items:center;flex:1 1 280px;margin:6px;background:#2a0f1e;border:1px solid #4a1d33;border-radius:18px;padding:14px 16px}
-.card .r{font:900 56px/0.9 'Big Shoulders Display',Arial,sans-serif;margin-right:14px}
-.card .m{font:700 26px/1.1 'Big Shoulders Display',Arial,sans-serif;white-space:nowrap;color:#ffe9f3}
+.card .r{flex:none;display:flex;align-items:center;justify-content:center;width:84px;height:66px;border-radius:16px;background:#ffe4f0;color:#2a0618;font:900 50px/1 'Big Shoulders Display',Arial,sans-serif;margin-right:16px}
+.card .m{font:700 32px/1.1 'Big Shoulders Display',Arial,sans-serif;white-space:nowrap;color:#ffe9f3}
 .card .s,.card .n{color:#c98aa8;font-size:14px}
 .tag{display:inline-block;font:600 12px Inter,Arial,sans-serif;padding:1px 8px;border-radius:999px;background:#3b1428;color:#c98aa8;margin-left:6px;vertical-align:2px}
 .tag.live{background:#ff0a78;color:#fff}
@@ -101,7 +102,7 @@ var STOPS = {
 var WORKER = 'https://layton-buses.messageollie.workers.dev/?url='; // built-in relay (Cloudflare Worker)
 var VEH = 'https://bustimes.org/vehicles.json?ymin=53.79&xmin=-1.76&ymax=53.92&xmax=-1.52';
 var ROUTES = ['27','33','34'], ANG = {'27':-150,'33':-30,'34':90};
-var C = 500, RMIN = 100, RMAX = 418, CAP = 60; // CAP = minutes at the outer edge
+var C = 500, RMIN = 120, RMAX = 418, CAP = 60; // CAP = minutes at the outer edge
 var store = {
   get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -246,9 +247,9 @@ function place(o, r, route) {
 ROUTES.forEach(function (r) {
   var ring = el('circle', {cx: C, cy: C, r: RMAX, 'class': 'ring', stroke: '#ffe4f0', 'stroke-width': 4, opacity: 0}, ringLayer);
   var b = el('g', {'class': 'badge'}, badgeLayer);
-  var bc = el('circle', {cx: 0, cy: 0, r: 72, fill: '#ffe4f0'}, b);
-  var bn = el('text', {x: 0, y: 16, 'class': 'bnum'}, b); bn.textContent = r;
-  var bm = el('text', {x: 0, y: 48, 'class': 'bmin'}, b);
+  var bc = el('rect', {x: -70, y: -52, width: 140, height: 104, rx: 26, ry: 26, fill: '#ffe4f0'}, b);
+  var bn = el('text', {x: 0, y: 27, 'class': 'bnum'}, b); bn.textContent = r;
+  var bm = el('text', {x: 0, y: 100, 'class': 'bmin', fill: '#ffe4f0'}, b);
   G[r] = {ring: ring, b: b, bc: bc, bm: bm};
   place(G[r], RMAX + 10, r);
 });
@@ -256,9 +257,12 @@ GM.forEach(function (m) {
   var t = el('text', {x: C, y: C - rad(m) + 8, 'class': 'glab'});
   t.textContent = m + (m === 60 ? '+ min' : ' min');
 });
-el('circle', {cx: C, cy: C, r: RMIN - 22, fill: '#2a0f1e', stroke: '#4a1d33', 'stroke-width': 2});
-var cn = el('text', {x: C, y: C + 30, 'class': 'cnum'});
-var cl = el('text', {x: C, y: C + 62, 'class': 'clab'});
+el('circle', {cx: C, cy: C, r: RMIN - 20, fill: '#2a0f1e', stroke: '#4a1d33', 'stroke-width': 2});
+var cp = el('g', {'class': 'cp'});
+var cpr = el('rect', {x: C - 50, y: C - 80, width: 100, height: 52, rx: 15, ry: 15, fill: '#ffe4f0'}, cp);
+var cpt = el('text', {x: C, y: C - 42, 'class': 'cpt'}, cp);
+var cn = el('text', {x: C, y: C + 52, 'class': 'cnum'});
+var cl = el('text', {x: C, y: C + 82, 'class': 'clab'});
 var PAL = [[0, [255, 228, 240]], [0.45, [255, 156, 203]], [0.75, [255, 79, 160]], [1, [255, 10, 120]]];
 function pink(t) {
   var i;
@@ -285,32 +289,36 @@ function tick() {
     if (!d) {
       o.b.setAttribute('opacity', 1); o.ring.setAttribute('opacity', 0); o.bc.setAttribute('fill', '#4a1d33'); o.bm.textContent = 'none';
       place(o, RMAX + 10, r);
-      cards.push('<div class="card"><div class="r" style="color:#c98aa8">' + r + '</div><div><div class="m">No bus soon</div><div class="s">Nothing in the next listings</div></div></div>');
+      cards.push('<div class="card"><div class="r" style="background:#4a1d33;color:#c98aa8">' + r + '</div><div><div class="m">No bus soon</div><div class="s">Nothing in the next listings</div></div></div>');
       return;
     }
     var m = Math.max(0, (d.when.getTime() - now) / 60e3), t = 1 - Math.sqrt(Math.min(m, CAP) / CAP), col = pink(t), rr = rad(m);
     o.ring.setAttribute('r', rr); o.ring.setAttribute('stroke', col); o.ring.setAttribute('stroke-width', (4 + 24 * t).toFixed(1));
     o.ring.setAttribute('opacity', (0.45 + 0.55 * t).toFixed(2));
     if (t > 0.7) { o.ring.setAttribute('filter', 'url(#glow)'); } else { o.ring.removeAttribute('filter'); }
-    o.bc.setAttribute('fill', col); o.bm.textContent = m > CAP ? Math.round(m) + ' min' : minsTxt(m);
+    o.bc.setAttribute('fill', col); o.bm.setAttribute('fill', col); o.bm.textContent = m > CAP ? Math.round(m) + ' min' : minsTxt(m);
     o.ring.setAttribute('class', m < 1 ? 'ring due' : 'ring');
     o.b.setAttribute('opacity', m < 1 ? 0 : 1);
     place(o, rr, r);
     if (!best || m < best.m) { best = {m: m, r: r}; }
     var where = d.dist != null ? (d.dist < 0.15 ? ' · at the stop' : ' · ' + d.dist.toFixed(1) + ' km away') : '';
-    cards.push('<div class="card" style="border-color:' + (t > 0.6 ? col : '#4a1d33') + '"><div class="r" style="color:' + col + '">' + r + '</div><div>' +
+    cards.push('<div class="card" style="border-color:' + (t > 0.6 ? col : '#4a1d33') + '"><div class="r" style="background:' + col + '">' + r + '</div><div>' +
       '<div class="m">' + minsTxt(m) + '<span class="tag' + (d.live ? ' live' : '') + '">' + (d.live ? 'live' : 'timetable') + '</span></div>' +
       '<div class="s">' + esc(d.dest) + ' · ' + hm(d.when) + esc(where) + '</div>' +
       '<div class="n">' + (nx ? 'Then ' + hm(nx.when) : '') + '</div></div></div>');
   });
   $('cards').innerHTML = cards.join('');
   if (best) {
-    cn.textContent = best.m < 1 ? best.r : Math.floor(best.m);
-    cl.textContent = best.m < 1 ? 'due now' : 'min · ' + best.r;
-    cn.style.fill = pink(1 - Math.sqrt(Math.min(best.m, CAP) / CAP));
-    cn.setAttribute('class', best.m < 1 ? 'cnum due' : 'cnum');
-    cl.setAttribute('class', best.m < 1 ? 'clab due' : 'clab');
-  } else { cn.textContent = '–'; cl.textContent = ''; cn.setAttribute('class', 'cnum'); cl.setAttribute('class', 'clab'); }
+    var bd = best.m < 1, bcol = pink(1 - Math.sqrt(Math.min(best.m, CAP) / CAP));
+    cn.textContent = bd ? 'DUE' : Math.floor(best.m);
+    cn.style.fontSize = bd ? '80px' : '';
+    cl.textContent = bd ? 'now' : 'min';
+    cn.style.fill = bcol;
+    cpr.setAttribute('fill', bcol); cpt.textContent = best.r; cp.setAttribute('opacity', 1);
+    cn.setAttribute('class', bd ? 'cnum due' : 'cnum');
+    cl.setAttribute('class', bd ? 'clab due' : 'clab');
+    cp.setAttribute('class', bd ? 'cp due' : 'cp');
+  } else { cn.textContent = '–'; cl.textContent = ''; cp.setAttribute('opacity', 0); cn.setAttribute('class', 'cnum'); cl.setAttribute('class', 'clab'); cp.setAttribute('class', 'cp'); }
   var st = $('stTxt');
   if (mode === 'live') { st.textContent = 'Live · updated ' + hm(updated) + ':' + pad(updated.getSeconds()); }
   else if (mode === 'stale') { st.textContent = "Couldn't refresh — showing times from " + hm(updated); }
