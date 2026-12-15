@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buses near you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bold, glanceable, a display by the front door
+   IDEA: a radar / target — your stop is the bullseye, buses close in
+   PICTURE: pulsing rings shrinking to the centre, route numbers riding on them
+   COLOUR: deep peacock-teal ground; aqua (far) to green to peacock blue to gold (here)
+   TYPE: Big Shoulders Display + Inter. Written to also run on old TV browsers:
+   plain colours (no CSS variables), flexbox only, ES5 script, XHR. */
+*{box-sizing:border-box;min-width:0}
+html{background:#04141c}
+body{margin:0;min-height:100vh;background:#04141c;background:radial-gradient(circle at 50% 38%,#0b3040 0,#04141c 60%);color:#e8f6f4;font:16px/1.5 Inter,Arial,sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus,input:focus,summary:focus{outline:3px solid #ffc61a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:16px 16px 0;padding:16px max(4vw,16px) 0;max-width:1100px;margin:0 auto}
+header>*{margin-bottom:8px}
+h1{font:900 40px/1 'Big Shoulders Display',Arial,sans-serif;font-size:clamp(28px,5vw,44px);margin:0 0 8px;letter-spacing:.01em;color:#e8f6f4}
+h1 span{color:#8cc3c8;font-weight:700}
+.dir{display:flex;background:#0b2530;border:1px solid #1c4756;border-radius:999px;padding:4px}
+.dir button{border:0;background:none;border-radius:999px;padding:10px 18px;min-height:44px;color:#8cc3c8;font-weight:600}
+.dir button[aria-pressed=true]{background:#ffc61a;color:#031a24}
+</style>
+<style>
+.where{display:flex;flex-wrap:wrap;align-items:center;max-width:1100px;margin:0 auto;padding:0 16px;padding:0 max(4vw,16px);color:#8cc3c8;font-size:15px}
+.where .t{font-weight:600;color:#e8f6f4;margin-right:12px;margin-bottom:8px}
+.mini{border:1px solid #1c4756;background:#0b2530;border-radius:999px;padding:8px 16px;min-height:44px;margin:0 8px 8px 0}
+</style>
+<header>
+  <h1>Buses near you</h1>
+  <div class="dir" role="group" aria-label="Which stops">
+    <button id="dOne" aria-pressed="true">Nearest stop</button>
+    <button id="dNear" aria-pressed="false">Within 300 m</button>
+  </div>
+</header>
+<div class="where"><span class="t" id="whereTxt">Finding your location…</span><button class="mini" id="nextStop" style="display:none">Next stop ›</button><button class="mini" id="locBtn">↻ My location</button></div>
+
+<style>
+.wrap{position:relative;width:74vh;max-width:94vw;width:min(94vw,74vh,820px);margin:0 auto}
+.wrap:before{content:'';display:block;padding-top:100%}
+#rings{position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
+.guide{fill:none;stroke:#1c4756;stroke-width:2;stroke-dasharray:3 9}
+.glab{fill:#8cc3c8;font:600 22px Inter,Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#031219;stroke-width:8px}
+.ring{fill:none;transition:r 1s linear,stroke 1s,stroke-width 1s,opacity 1s}
+.bnum{font:900 76px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#031a24}
+.bmin{font:700 36px Inter,Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#04141c;stroke-width:10px;stroke-linejoin:round}
+.cnum{font:900 96px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#e8f6f4}
+.clab{font:700 26px Inter,Arial,sans-serif;text-anchor:middle;fill:#8cc3c8}
+.cpt{font:900 42px 'Big Shoulders Display',Arial,sans-serif;text-anchor:middle;fill:#031a24}
+.ring.due{animation:pulse 1.2s ease-in-out infinite}
+.cnum.due,.clab.due,.cp.due{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+</style>
+<main>
+  <div class="wrap"><svg id="rings" viewBox="0 0 1000 1000" role="img" aria-label="Bus arrival rings"></svg></div>
+</main>
+
+<style>
+.cards{display:flex;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:0 10px}
+.card{display:flex;align-items:center;flex:1 1 280px;margin:6px;background:#0b2530;border:1px solid #1c4756;border-radius:18px;padding:14px 16px}
+.card .r{flex:none;display:flex;align-items:center;justify-content:center;width:84px;height:66px;border-radius:16px;background:#c9f2ee;color:#031a24;font:900 50px/1 'Big Shoulders Display',Arial,sans-serif;margin-right:16px}
+.card .m{font:700 32px/1.1 'Big Shoulders Display',Arial,sans-serif;white-space:nowrap;color:#e8f6f4}
+.card .s,.card .n{color:#8cc3c8;font-size:14px}
+.tag{display:inline-block;font:600 12px Inter,Arial,sans-serif;padding:1px 8px;border-radius:999px;background:#12384a;color:#8cc3c8;margin-left:6px;vertical-align:2px}
+.tag.live{background:#ffc61a;color:#031a24}
+</style>
+<section class="cards" id="cards" aria-live="polite"></section>
+
+<style>
+footer{max-width:1100px;margin:0 auto;padding:18px 16px 28px;padding:18px max(4vw,16px) 28px;color:#8cc3c8;font-size:14px}
+#status span{margin-right:10px}
+#status button{border:1px solid #1c4756;background:#0b2530;border-radius:999px;padding:8px 16px;min-height:44px}
+footer a{color:#e8f6f4}
+details{margin-top:12px}
+summary{cursor:pointer;min-height:44px;padding:10px 0}
+details input{width:100%;max-width:520px;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid #1c4756;background:#0b2530;color:#e8f6f4}
+</style>
+<footer>
+  <div id="status"><span id="stTxt">Finding you…</span><button id="retry">Refresh now</button></div>
+  <details>
+    <summary>Data settings</summary>
+    <p>Your position is used only in this page, to look up nearby stops on <a href="https://bustimes.org">bustimes.org</a>. It is never stored or sent anywhere else. Times are read through the Cloudflare Worker relay, then directly and via public relays as backups. To use a different relay, paste its address prefix here — the bustimes URL is added on the end, encoded. Leave blank for the built-in one.</p>
+    <input id="proxy" placeholder="Blank = built-in relay" autocomplete="off">
+  </details>
+</footer>
+
+<script>
+(function () {
+'use strict';
+var BASE = 'https://bustimes.org/stops/';
+var STOPSJ = 'https://bustimes.org/stops.json';
+var WORKER = 'https://layton-buses.messageollie.workers.dev/?url='; // built-in relay (Cloudflare Worker)
+var FALLBACK = {lat: 53.8455, lon: -1.6645, fallback: true};
+var C = 500, RMIN = 120, RMAX = 418, CAP = 60, MAXR = 6, NEAR_M = 300;
+var store = {
+  get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+var view = store.get('nb-view') === 'near' ? 'near' : 'one';
+var pos = null, stops = [], sel = 0, deps = [], mode = 'loading', updated = null, good = 0, tok = 0, posNote = '';
+function $(id) { return document.getElementById(id); }
+var proxyIn = $('proxy');
+proxyIn.value = store.get('ll-proxy') || '';
+proxyIn.addEventListener('change', function () { store.set('ll-proxy', proxyIn.value.replace(/^\s+|\s+$/g, '')); good = 0; boot(); });
+
+/* ---------- fetching (XHR + Promises, works on old browsers) ---------- */
+function relays() {
+  var own = (proxyIn.value || '').replace(/^\s+|\s+$/g, '') || WORKER;
+  return [
+    function (u) { return own + encodeURIComponent(u); },
+    function (u) { return u; },
+    function (u) { return 'https://corsproxy.io/?url=' + encodeURIComponent(u); },
+    function (u) { return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
+    function (u) { return 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u); }
+  ];
+}
+function tryFetch(url, ms) {
+  return new Promise(function (resolve, reject) {
+    var x = new XMLHttpRequest();
+    x.open('GET', url, true);
+    x.timeout = ms;
+    x.onload = function () { (x.status >= 200 && x.status < 300) ? resolve(x.responseText) : reject(new Error('HTTP ' + x.status)); };
+    x.onerror = function () { reject(new Error('network')); };
+    x.ontimeout = function () { reject(new Error('timeout')); };
+    x.send();
+  });
+}
+function get(u) {
+  var list = relays(), order = [good], i, err;
+  for (i = 0; i < list.length; i++) { if (i !== good) { order.push(i); } }
+  order = order.filter(function (v) { return v < list.length; });
+  function step(k) {
+    if (k >= order.length) { return Promise.reject(err); }
+    var idx = order[k];
+    return tryFetch(list[idx](u), 9000).then(
+      function (t) { good = idx; return t; },
+      function (e) { err = e; return step(k + 1); }
+    );
+  }
+  return step(0);
+}
+function settle(p) { return p.then(function (v) { return {ok: true, v: v}; }, function () { return {ok: false}; }); }
+function km(a, b, c, d) {
+  var R = 6371, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r;
+  var h = Math.pow(Math.sin(x / 2), 2) + Math.cos(a * r) * Math.cos(c * r) * Math.pow(Math.sin(y / 2), 2);
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function toDate(m) {
+  var d = new Date(), now = Date.now();
+  d.setHours(+m[1], +m[2], 0, 0);
+  if (d.getTime() - now < -3 * 3600e3) { d.setDate(d.getDate() + 1); }
+  return d;
+}
+function parse(html, stop) {
+  var doc = new DOMParser().parseFromString(html, 'text/html'), out = [];
+  var rows = doc.querySelectorAll('tr'), i;
+  for (i = 0; i < rows.length; i++) {
+    var td = rows[i].querySelectorAll('td');
+    if (td.length < 3) { continue; }
+    var route = td[0].textContent.replace(/^\s+|\s+$/g, '');
+    if (!route) { continue; }
+    var va = td[1].querySelector('a[href*="/vehicles/"]');
+    var veh = va ? va.getAttribute('href').split('/').filter(Boolean).pop() : null;
+    var dest = td[1].textContent.replace(va ? va.textContent : '', '').replace(/^\s+|\s+$/g, '');
+    var tm = Array.prototype.slice.call(td, 2).map(function (c) { return c.textContent.match(/(\d{1,2}):(\d{2})/); }).filter(Boolean);
+    if (!tm.length) { continue; }
+    var sch = toDate(tm[0]), exp = tm[1] ? toDate(tm[1]) : null;
+    out.push({route: route, dest: dest, veh: veh, sch: sch, exp: exp, when: exp || sch, live: !!exp, stop: stop});
+  }
+  return out;
+}
+
+/* ---------- where am I, and which stops are nearby ---------- */
+function locate() {
+  return new Promise(function (resolve) {
+    if (!navigator.geolocation) { resolve(null); return; }
+    navigator.geolocation.getCurrentPosition(
+      function (p) { resolve({lat: p.coords.latitude, lon: p.coords.longitude}); },
+      function () { resolve(null); },
+      {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000}
+    );
+  }).then(function (p) {
+    if (p) { pos = p; posNote = ''; }
+    else if (!pos || pos.fallback) { pos = {lat: FALLBACK.lat, lon: FALLBACK.lon, fallback: true}; posNote = ' · location unavailable, showing a default spot'; }
+  });
+}
+function findStops() {
+  var tries = [[0.0035, 0.006], [0.012, 0.02], [0.03, 0.05]];
+  function go(i) {
+    if (i >= tries.length) { stops = []; return Promise.resolve(); }
+    var d = tries[i];
+    var u = STOPSJ + '?ymax=' + (pos.lat + d[0]).toFixed(5) + '&xmax=' + (pos.lon + d[1]).toFixed(5) +
+            '&ymin=' + (pos.lat - d[0]).toFixed(5) + '&xmin=' + (pos.lon - d[1]).toFixed(5);
+    return get(u).then(function (t) {
+      var j = JSON.parse(t), out = [];
+      (j.features || []).forEach(function (f) {
+        var p = f.properties || {}, g = f.geometry && f.geometry.coordinates, m = /\/stops\/([^\/?#]+)/.exec(p.url || '');
+        if (!m || !g || !p.services || !p.services.length) { return; }
+        out.push({id: m[1], name: p.name || 'Bus stop', lat: +g[1], lon: +g[0], services: p.services,
+                  dist: km(pos.lat, pos.lon, +g[1], +g[0]) * 1000});
+      });
+      out.sort(function (a, b) { return a.dist - b.dist; });
+      if (out.length) { stops = out; return; }
+      return go(i + 1);
+    });
+  }
+  return go(0);
+}
+function current() {
+  if (!stops.length) { return []; }
+  if (view === 'one') { return [stops[sel % Math.min(stops.length, 5)]]; }
+  var n = stops.filter(function (s) { return s.dist <= NEAR_M; }).slice(0, 6);
+  return n.length ? n : [stops[0]];
+}
+function boot() {
+  var my = ++tok;
+  mode = 'loading'; $('stTxt').textContent = 'Finding you…';
+  return locate().then(findStops).then(function () {
+    if (my !== tok) { return; }
+    if (!stops.length) { deps = []; mode = 'none'; sel = 0; header(); tick(); return; }
+    sel = 0; header();
+    return refresh();
+  }).then(null, function () {
+    if (my !== tok) { return; }
+    demo(); header(); tick();
+  });
+}
+
+/* ---------- departures ---------- */
+function vehicles() {
+  var u = 'https://bustimes.org/vehicles.json?ymin=' + (pos.lat - 0.06).toFixed(3) + '&xmin=' + (pos.lon - 0.1).toFixed(3) +
+          '&ymax=' + (pos.lat + 0.06).toFixed(3) + '&xmax=' + (pos.lon + 0.1).toFixed(3);
+  return get(u).then(function (t) {
+    var j = JSON.parse(t), m = {}, i;
+    for (i = 0; i < j.length; i++) {
+      var v = j[i], k = v.vehicle && v.vehicle.url ? String(v.vehicle.url).split('/').filter(Boolean).pop() : null;
+      if (k && v.coordinates) { m[k] = {lon: +v.coordinates[0], lat: +v.coordinates[1]}; }
+    }
+    return m;
+  }, function () { return {}; });
+}
+function refresh() {
+  if (mode === 'demo' || !stops.length) { return boot(); }
+  var my = ++tok, cur = current();
+  $('stTxt').textContent = 'Updating…';
+  return Promise.all(cur.map(function (s) {
+    return settle(get(BASE + s.id).then(function (h) { return parse(h, s); }));
+  })).then(function (res) {
+    if (my !== tok) { return; }
+    var ok = res.filter(function (r) { return r.ok; });
+    if (!ok.length) { if (mode !== 'live') { demo(); } else { mode = 'stale'; } header(); tick(); return; }
+    deps = [];
+    ok.forEach(function (r) { deps = deps.concat(r.v); });
+    mode = 'live'; updated = new Date();
+    header(); tick();
+    if (!deps.some(function (d) { return d.veh; })) { return; }
+    return vehicles().then(function (vm) {
+      if (my !== tok) { return; }
+      deps.forEach(function (d) { var v = d.veh && vm[d.veh]; d.dist = v ? km(v.lat, v.lon, d.stop.lat, d.stop.lon) : null; });
+      tick();
+    });
+  });
+}
+function demo() {
+  mode = 'demo';
+  var n = Date.now(), s = {id: 'demo', name: 'Demo stop', lat: pos.lat, lon: pos.lon, dist: 0, services: ['27', '33', '34']};
+  stops = [s]; sel = 0; deps = [];
+  [['27', 3.2, 41], ['33', 11.5, 58], ['34', 23, 72]].forEach(function (a) {
+    [a[1], a[2]].forEach(function (m, i) {
+      deps.push({route: a[0], dest: 'Town Centre', stop: s, when: new Date(n + m * 60e3), sch: new Date(n + m * 60e3), live: i === 0, dist: i === 0 ? m * 0.35 : null});
+    });
+  });
+}
+
+/* ---------- drawing ---------- */
+var svg = $('rings'), NS = 'http://www.w3.org/2000/svg';
+function el(t, a, p) {
+  var e = document.createElementNS(NS, t), k;
+  for (k in a) { if (a.hasOwnProperty(k)) { e.setAttribute(k, a[k]); } }
+  (p || svg).appendChild(e);
+  return e;
+}
+function rad(m) { return RMIN + (RMAX - RMIN) * Math.sqrt(Math.max(0, Math.min(m, CAP)) / CAP); }
+var defs = el('defs', {});
+var f = el('filter', {id: 'glow', x: '-50%', y: '-50%', width: '200%', height: '200%'}, defs);
+el('feGaussianBlur', {stdDeviation: '10', result: 'b'}, f);
+var fm = el('feMerge', {}, f);
+el('feMergeNode', {'in': 'b'}, fm);
+el('feMergeNode', {'in': 'SourceGraphic'}, fm);
+var GM = [5, 10, 20, 30, 60], gi;
+for (gi = 0; gi < GM.length; gi++) { el('circle', {cx: C, cy: C, r: rad(GM[gi]), 'class': 'guide'}); }
+var ringLayer = el('g', {}), badgeLayer = el('g', {});
+var G = {};
+function place(o, r) {
+  var a = o.ang * Math.PI / 180;
+  o.b.setAttribute('transform', 'translate(' + (C + r * Math.cos(a)).toFixed(1) + ',' + (C + r * Math.sin(a)).toFixed(1) + ')');
+}
+function ensure(r) {
+  if (G[r]) { return G[r]; }
+  var ring = el('circle', {cx: C, cy: C, r: RMAX, 'class': 'ring', stroke: '#c9f2ee', 'stroke-width': 4, opacity: 0}, ringLayer);
+  var b = el('g', {'class': 'badge'}, badgeLayer);
+  var bc = el('rect', {x: -70, y: -52, width: 140, height: 104, rx: 26, ry: 26, fill: '#c9f2ee'}, b);
+  var bn = el('text', {x: 0, y: 27, 'class': 'bnum'}, b); bn.textContent = r;
+  if (r.length > 4) { bn.style.fontSize = '40px'; bn.setAttribute('y', 14); } else if (r.length > 3) { bn.style.fontSize = '54px'; bn.setAttribute('y', 19); }
+  var bm = el('text', {x: 0, y: 100, 'class': 'bmin', fill: '#c9f2ee'}, b);
+  G[r] = {ring: ring, b: b, bc: bc, bm: bm, ang: 90};
+  return G[r];
+}
+GM.forEach(function (m) {
+  var t = el('text', {x: C, y: C - rad(m) + 8, 'class': 'glab'});
+  t.textContent = m + (m === 60 ? '+ min' : ' min');
+});
+el('circle', {cx: C, cy: C, r: RMIN - 20, fill: '#0b2530', stroke: '#1c4756', 'stroke-width': 2});
+var cp = el('g', {'class': 'cp'});
+var cpr = el('rect', {x: C - 50, y: C - 80, width: 100, height: 52, rx: 15, ry: 15, fill: '#c9f2ee'}, cp);
+var cpt = el('text', {x: C, y: C - 42, 'class': 'cpt'}, cp);
+var cn = el('text', {x: C, y: C + 52, 'class': 'cnum'});
+var cl = el('text', {x: C, y: C + 82, 'class': 'clab'});
+/* peacock: pale aqua -> green -> peacock blue -> gold (the eye of the feather) */
+var PAL = [[0, [201, 242, 238]], [0.35, [62, 209, 168]], [0.62, [25, 163, 201]], [0.86, [255, 198, 26]], [1, [255, 198, 26]]];
+function pink(t) {
+  var i;
+  for (i = 1; i < PAL.length; i++) {
+    if (t <= PAL[i][0]) {
+      var a = PAL[i - 1][0], ca = PAL[i - 1][1], b = PAL[i][0], cb = PAL[i][1], k = (t - a) / (b - a);
+      return 'rgb(' + ca.map(function (v, j) { return Math.round(v + (cb[j] - v) * k); }).join(',') + ')';
+    }
+  }
+  return 'rgb(255,198,26)';
+}
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function minsTxt(m) { return m < 1 ? 'Due' : Math.floor(m) + ' min'; }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+function natural(a, b) {
+  var x = parseInt(a, 10), y = parseInt(b, 10);
+  if (!isNaN(x) && !isNaN(y) && x !== y) { return x - y; }
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+function header() {
+  var cur = current(), t;
+  if (!cur.length) { t = 'No bus stops found near here'; }
+  else if (view === 'one') { t = cur[0].name + ' · ' + Math.round(cur[0].dist) + ' m away'; }
+  else { t = cur.length + (cur.length === 1 ? ' stop' : ' stops') + ' within ' + (stops[0] && stops[0].dist > NEAR_M ? Math.round(stops[0].dist) : NEAR_M) + ' m'; }
+  $('whereTxt').textContent = t + posNote;
+  $('nextStop').style.display = (view === 'one' && stops.length > 1) ? '' : 'none';
+}
+
+function tick() {
+  if (mode === 'loading') { return; }
+  var now = Date.now(), best = null, cards = [], cur = current();
+  var soon = {}, names = [];
+  deps.forEach(function (d) {
+    if (d.when.getTime() - now <= -60e3) { return; }
+    if (!soon[d.route] || d.when < soon[d.route].when) { soon[d.route] = d; }
+  });
+  names = Object.keys(soon).sort(function (a, b) { return soon[a].when - soon[b].when; });
+  cur.forEach(function (s) { s.services.forEach(function (r) { if (names.indexOf(r) < 0) { names.push(r); } }); });
+  names = names.slice(0, MAXR).sort(natural);
+  var r, i;
+  for (r in G) { if (G.hasOwnProperty(r) && names.indexOf(r) < 0) { G[r].ring.setAttribute('opacity', 0); G[r].b.setAttribute('display', 'none'); } }
+  names.forEach(function (r, idx) {
+    var o = ensure(r);
+    o.b.removeAttribute('display');
+    o.ang = -90 + 180 / names.length + (360 / names.length) * idx;
+    var d = soon[r], list = deps.filter(function (x) { return x.route === r && x.when.getTime() - now > -60e3; }).sort(function (a, b) { return a.when - b.when; });
+    var nx = list[1], rs = r.length > 3 ? 'font-size:' + (r.length > 4 ? 22 : 32) + 'px;' : '';
+    if (!d) {
+      o.b.setAttribute('opacity', 1); o.ring.setAttribute('opacity', 0); o.ring.setAttribute('class', 'ring'); o.bc.setAttribute('fill', '#1c4756'); o.bm.textContent = 'none';
+      place(o, RMAX + 10);
+      cards.push('<div class="card"><div class="r" style="background:#1c4756;color:#8cc3c8;' + rs + '">' + esc(r) + '</div><div><div class="m">No bus soon</div><div class="s">Nothing in the next listings</div></div></div>');
+      return;
+    }
+    var m = Math.max(0, (d.when.getTime() - now) / 60e3), t = 1 - Math.sqrt(Math.min(m, CAP) / CAP), col = pink(t), rr = rad(m);
+    o.ring.setAttribute('r', rr); o.ring.setAttribute('stroke', col); o.ring.setAttribute('stroke-width', (4 + 24 * t).toFixed(1));
+    o.ring.setAttribute('opacity', (0.45 + 0.55 * t).toFixed(2));
+    if (t > 0.7) { o.ring.setAttribute('filter', 'url(#glow)'); } else { o.ring.removeAttribute('filter'); }
+    o.bc.setAttribute('fill', col); o.bm.setAttribute('fill', col); o.bm.textContent = m > CAP ? Math.round(m) + ' min' : minsTxt(m);
+    o.ring.setAttribute('class', m < 1 ? 'ring due' : 'ring');
+    o.b.setAttribute('opacity', m < 1 ? 0 : 1);
+    place(o, rr);
+    if (!best || m < best.m) { best = {m: m, r: r}; }
+    var where = d.dist != null ? (d.dist < 0.15 ? ' · at the stop' : ' · ' + d.dist.toFixed(1) + ' km away') : '';
+    var sn = (view === 'near' && cur.length > 1) ? '<div class="n">' + esc(d.stop.name) + ' · ' + Math.round(d.stop.dist) + ' m</div>' : '';
+    cards.push('<div class="card" style="border-color:' + (t > 0.6 ? col : '#1c4756') + '"><div class="r" style="background:' + col + ';' + rs + '">' + esc(r) + '</div><div>' +
+      '<div class="m">' + minsTxt(m) + '<span class="tag' + (d.live ? ' live' : '') + '">' + (d.live ? 'live' : 'timetable') + '</span></div>' +
+      '<div class="s">' + esc(d.dest) + ' · ' + hm(d.when) + esc(where) + '</div>' +
+      '<div class="n">' + (nx ? 'Then ' + hm(nx.when) : '') + '</div>' + sn + '</div></div>');
+  });
+  if (!names.length) { cards.push('<div class="card"><div><div class="m">No buses listed</div><div class="s">Try another stop, or check back later.</div></div></div>'); }
+  $('cards').innerHTML = cards.join('');
+  if (best) {
+    var bd = best.m < 1, bcol = pink(1 - Math.sqrt(Math.min(best.m, CAP) / CAP));
+    cn.textContent = bd ? 'DUE' : Math.floor(best.m);
+    cn.style.fontSize = bd ? '80px' : '';
+    cl.textContent = bd ? 'now' : 'min';
+    cn.style.fill = bcol;
+    cpr.setAttribute('fill', bcol); cpt.textContent = best.r; cp.setAttribute('opacity', 1);
+    cpt.style.fontSize = best.r.length > 4 ? '22px' : best.r.length > 3 ? '30px' : '';
+    cn.setAttribute('class', bd ? 'cnum due' : 'cnum');
+    cl.setAttribute('class', bd ? 'clab due' : 'clab');
+    cp.setAttribute('class', bd ? 'cp due' : 'cp');
+  } else { cn.textContent = '–'; cn.style.fontSize = ''; cn.style.fill = ''; cl.textContent = ''; cp.setAttribute('opacity', 0); cn.setAttribute('class', 'cnum'); cl.setAttribute('class', 'clab'); cp.setAttribute('class', 'cp'); }
+  var st = $('stTxt');
+  if (mode === 'live') { st.textContent = 'Live · updated ' + hm(updated) + ':' + pad(updated.getSeconds()); }
+  else if (mode === 'stale') { st.textContent = "Couldn't refresh — showing times from " + hm(updated); }
+  else if (mode === 'none') { st.textContent = 'No stops with buses found within about 3 km'; }
+  else if (mode === 'demo') { st.textContent = "Demo times — couldn't reach bustimes.org from this browser (see Data settings)"; }
+}
+
+/* ---------- controls ---------- */
+function setView(v) {
+  view = v; store.set('nb-view', v);
+  $('dOne').setAttribute('aria-pressed', v === 'one' ? 'true' : 'false');
+  $('dNear').setAttribute('aria-pressed', v === 'near' ? 'true' : 'false');
+  if (!stops.length) { header(); return; }
+  deps = []; mode = 'loading'; header(); refresh();
+}
+$('dOne').addEventListener('click', function () { setView('one'); });
+$('dNear').addEventListener('click', function () { setView('near'); });
+$('nextStop').addEventListener('click', function () {
+  sel = (sel + 1) % Math.min(stops.length, 5);
+  deps = []; mode = 'loading'; header(); refresh();
+});
+$('locBtn').addEventListener('click', function () { boot(); });
+$('retry').addEventListener('click', function () { refresh(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { refresh(); } });
+$('dOne').setAttribute('aria-pressed', view === 'one' ? 'true' : 'false');
+$('dNear').setAttribute('aria-pressed', view === 'near' ? 'true' : 'false');
+boot();
+setInterval(tick, 1000);
+setInterval(function () { if (!document.hidden && mode !== 'loading') { refresh(); } }, 30000);
+})();
+</script>
+</body>
+</html>
